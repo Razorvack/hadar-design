@@ -1,16 +1,33 @@
 {% extends "portfolio/base.html" %}
+{% block title %}HADAR — Arquitectura y espacio{% endblock %}
 {% block content %}
-<section class="index">
-  {% for p in projects %}
-  <a class="tile {% if forloop.counter0|divisibleby:3 %}wide{% endif %}" href="{{ p.get_absolute_url }}">
-    <img src="{{ p.cover.url }}" alt="{{ p.title }}" loading="lazy">
-    <div class="tile-info">
-      <h2>{{ p.title }}</h2>
-      <span>{{ p.location }}{% if p.year %}, {{ p.year }}{% endif %}</span>
-    </div>
-  </a>
-  {% empty %}
-  <p class="empty">Aún no hay proyectos. Añade el primero desde <a href="/admin/">el panel de administración</a>.</p>
-  {% endfor %}
+<section class="intro">
+  <p class="eyebrow"><span class="eyebrow-dot"></span> Estudio independiente · Madrid</p>
+  <h1>Arquitectura<br><em>que se siente.</em></h1>
+  <div class="intro-bottom"><p>Espacios honestos, luz natural y materiales que cuentan historias. Proyectos pensados para acompañar la vida.</p><a href="#proyectos" class="text-link">Explorar proyectos <span aria-hidden="true">↓</span></a></div>
 </section>
+{% with featured=projects|first %}
+{% if featured %}
+<a class="featured" href="{{ featured.get_absolute_url }}">
+  <img src="{{ featured.cover.url }}" alt="{{ featured.title }}" fetchpriority="high">
+  <div class="featured-shade"></div>
+  <div class="featured-label"><span>PROYECTO DESTACADO</span><span>{{ featured.year|default:"" }}{% if featured.location %} · {{ featured.location }}{% endif %}</span></div>
+  <div class="featured-title"><span>{{ featured.typology|default:"Arquitectura residencial" }}</span><h2>{{ featured.title }}</h2><span class="round-arrow" aria-hidden="true">↗</span></div>
+</a>
+{% endif %}
+{% endwith %}
+<section class="projects" id="proyectos">
+  <div class="section-heading"><div><p class="eyebrow">SELECCIÓN DE TRABAJOS</p><h2>Proyectos <em>con propósito.</em></h2></div><span class="project-count">{{ projects|length|stringformat:"02d" }} proyectos</span></div>
+  <div class="index">
+    {% for p in projects %}
+    <a class="tile" href="{{ p.get_absolute_url }}">
+      <div class="tile-image"><img src="{{ p.cover.url }}" alt="{{ p.title }}" loading="lazy"><span class="tile-arrow" aria-hidden="true">↗</span></div>
+      <div class="tile-info"><div><h3>{{ p.title }}</h3><span>{{ p.typology|default:"Proyecto de arquitectura" }}</span></div><span class="tile-location">{{ p.location }}{% if p.year %} · {{ p.year }}{% endif %}</span></div>
+    </a>
+    {% empty %}
+    <p class="empty">Aún no hay proyectos. Añade el primero desde <a href="/admin/">el panel de administración</a>.</p>
+    {% endfor %}
+  </div>
+</section>
+<section class="statement"><span class="statement-mark">H</span><p>Creemos en una arquitectura <em>serena, cercana y duradera.</em></p><a href="mailto:hola@hadar.studio" class="text-link">Cuéntanos tu idea <span aria-hidden="true">↗</span></a></section>
 {% endblock %}
