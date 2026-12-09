@@ -1,0 +1,40 @@
+{% extends "portfolio/base.html" %}
+{% block title %}{{ project.title }}{% endblock %}
+{% block content %}
+<article>
+  <header class="hero">
+    <img src="{{ project.cover.url }}" alt="{{ project.title }}">
+    <div class="hero-text">
+      <h1>{{ project.title }}</h1>
+      <dl>
+        {% if project.location %}<div><dt>Ubicación</dt><dd>{{ project.location }}</dd></div>{% endif %}
+        {% if project.year %}<div><dt>Año</dt><dd>{{ project.year }}</dd></div>{% endif %}
+        {% if project.typology %}<div><dt>Tipología</dt><dd>{{ project.typology }}</dd></div>{% endif %}
+      </dl>
+      <p class="lead">{{ project.summary }}</p>
+    </div>
+  </header>
+
+  {% for s in project.sections.all %}
+  <section class="sec sec-{{ s.layout }}">
+    {% if s.layout == "full" and s.image %}
+      <figure><img src="{{ s.image.url }}" alt="{{ s.heading }}" loading="lazy">
+      {% if s.caption %}<figcaption>{{ s.caption }}</figcaption>{% endif %}</figure>
+      {% if s.heading or s.text %}<div class="prose">{% if s.heading %}<h2>{{ s.heading }}</h2>{% endif %}{{ s.text|linebreaks }}</div>{% endif %}
+    {% elif s.layout == "split" %}
+      {% if s.image %}<figure><img src="{{ s.image.url }}" alt="{{ s.heading }}" loading="lazy">
+      {% if s.caption %}<figcaption>{{ s.caption }}</figcaption>{% endif %}</figure>{% endif %}
+      <div class="prose">{% if s.heading %}<h2>{{ s.heading }}</h2>{% endif %}{{ s.text|linebreaks }}</div>
+    {% elif s.layout == "pair" %}
+      <figure><img src="{{ s.image.url }}" alt="" loading="lazy"></figure>
+      {% if s.image2 %}<figure><img src="{{ s.image2.url }}" alt="" loading="lazy"></figure>{% endif %}
+      {% if s.caption %}<p class="pair-cap">{{ s.caption }}</p>{% endif %}
+    {% else %}
+      <div class="prose">{% if s.heading %}<h2>{{ s.heading }}</h2>{% endif %}{{ s.text|linebreaks }}</div>
+    {% endif %}
+  </section>
+  {% endfor %}
+
+  <p class="back"><a href="{% url 'project_list' %}">Volver a todos los proyectos</a></p>
+</article>
+{% endblock %}

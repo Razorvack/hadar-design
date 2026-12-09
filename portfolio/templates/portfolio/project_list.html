@@ -1,0 +1,16 @@
+{% extends "portfolio/base.html" %}
+{% block content %}
+<section class="index">
+  {% for p in projects %}
+  <a class="tile {% if forloop.counter0|divisibleby:3 %}wide{% endif %}" href="{{ p.get_absolute_url }}">
+    <img src="{{ p.cover.url }}" alt="{{ p.title }}" loading="lazy">
+    <div class="tile-info">
+      <h2>{{ p.title }}</h2>
+      <span>{{ p.location }}{% if p.year %}, {{ p.year }}{% endif %}</span>
+    </div>
+  </a>
+  {% empty %}
+  <p class="empty">Aún no hay proyectos. Añade el primero desde <a href="/admin/">el panel de administración</a>.</p>
+  {% endfor %}
+</section>
+{% endblock %}
