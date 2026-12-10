@@ -25,7 +25,11 @@ SECRET_KEY = 'django-insecure-gj1z40okw0^9)e6xe-_f8+ha&38ja%7%_kuncwxtn+7o$p4@r&
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'hadar-design.onrender.com',
+    'localhost',
+    '127.0.0.1',
+]
 
 
 # Application definition
