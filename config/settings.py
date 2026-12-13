@@ -144,7 +144,11 @@ MAILERS = {
 INSTALLED_APPS += ["portfolio"]
 LANGUAGE_CODE = "es"
 TIME_ZONE = "Europe/Madrid"
-STATICFILES_DIRS = [BASE_DIR / "static"]
+MEDIA_ROOT = BASE_DIR / "media"
+# The portfolio images are committed with the project, so collect them with
+# the other public assets and serve them under WhiteNoise's static URL prefix.
+MEDIA_URL = f"{STATIC_URL}media/"
+STATICFILES_DIRS = [BASE_DIR / "static", ("media", MEDIA_ROOT)]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STORAGES = {
     "default": {
@@ -158,5 +162,3 @@ STORAGES = {
         ),
     },
 }
-MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "media"
