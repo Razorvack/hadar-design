@@ -39,6 +39,7 @@ class Section(models.Model):
     image = models.ImageField("imagen", upload_to="sections/", blank=True)
     image2 = models.ImageField("segunda imagen", upload_to="sections/", blank=True)
     caption = models.CharField("pie de foto", max_length=200, blank=True)
+    legacy_source_id = models.PositiveIntegerField(null=True, blank=True, unique=True, editable=False)
 
     class Meta:
         ordering = ["order"]
