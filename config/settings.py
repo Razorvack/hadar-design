@@ -10,7 +10,6 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
-import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -23,11 +22,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = 'django-insecure-gj1z40okw0^9)e6xe-_f8+ha&38ja%7%_kuncwxtn+7o$p4@r&'
 
-# In Render, default to production mode. Locally, keep Django's developer mode
-# unless DEBUG is explicitly set in the environment.
-DEBUG = os.environ.get(
-    "DEBUG", "False" if os.environ.get("RENDER_EXTERNAL_HOSTNAME") else "True"
-).lower() in {"1", "true", "yes"}
+# SECURITY WARNING: don't run with debug turned on in production!
+DEBUG = True
 
 ALLOWED_HOSTS = [
     'hadar-design.onrender.com',
@@ -128,7 +124,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/6.1/howto/static-files/
 
-STATIC_URL = '/static/'
+STATIC_URL = 'static/'
 
 
 # Email
@@ -145,14 +141,5 @@ INSTALLED_APPS += ["portfolio"]
 LANGUAGE_CODE = "es"
 TIME_ZONE = "Europe/Madrid"
 STATICFILES_DIRS = [BASE_DIR / "static"]
-STATIC_ROOT = BASE_DIR / "staticfiles"
-STORAGES = {
-    "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
-    },
-    "staticfiles": {
-        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
-    },
-}
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
