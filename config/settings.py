@@ -86,12 +86,26 @@ WSGI_APPLICATION = 'config.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+MONGODB_URI = os.environ.get("MONGODB_URI")
+if MONGODB_URI:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django_mongodb_backend",
+            "NAME": os.environ.get("MONGODB_DATABASE", "hadar_design"),
+            "HOST": MONGODB_URI,
+        }
     }
-}
+elif os.environ.get("RENDER") or os.environ.get("RENDER_EXTERNAL_HOSTNAME"):
+    raise RuntimeError("Define MONGODB_URI in Render to use MongoDB Atlas.")
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
+
+DEFAULT_AUTO_FIELD = "django_mongodb_backend.fields.ObjectIdAutoField" if MONGODB_URI else "django.db.models.BigAutoField"
 
 
 # Password validation
@@ -145,14 +159,33 @@ INSTALLED_APPS += ["portfolio"]
 LANGUAGE_CODE = "es"
 TIME_ZONE = "Europe/Madrid"
 MEDIA_ROOT = BASE_DIR / "media"
-# The portfolio images are committed with the project, so collect them with
-# the other public assets and serve them under WhiteNoise's static URL prefix.
-MEDIA_URL = f"{STATIC_URL}media/"
-STATICFILES_DIRS = [BASE_DIR / "static", ("media", MEDIA_ROOT)]
+MEDIA_URL = "/media/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+R2_ACCOUNT_ID = os.environ.get("R2_ACCOUNT_ID")
+R2_BUCKET_NAME = os.environ.get("R2_BUCKET_NAME")
+R2_ACCESS_KEY_ID = os.environ.get("R2_ACCESS_KEY_ID")
+R2_SECRET_ACCESS_KEY = os.environ.get("R2_SECRET_ACCESS_KEY")
+R2_PUBLIC_BASE_URL = os.environ.get("R2_PUBLIC_BASE_URL", "").rstrip("/")
+USE_R2 = all((R2_ACCOUNT_ID, R2_BUCKET_NAME, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_PUBLIC_BASE_URL))
+if (os.environ.get("RENDER") or os.environ.get("RENDER_EXTERNAL_HOSTNAME")) and not USE_R2:
+    raise RuntimeError("Define all R2_* variables in Render to persist uploaded images.")
+
 STORAGES = {
     "default": {
-        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "BACKEND": "storages.backends.s3.S3Storage" if USE_R2 else "django.core.files.storage.FileSystemStorage",
+        **({
+            "OPTIONS": {
+                "access_key": R2_ACCESS_KEY_ID,
+                "secret_key": R2_SECRET_ACCESS_KEY,
+                "bucket_name": R2_BUCKET_NAME,
+                "endpoint_url": f"https://{R2_ACCOUNT_ID}.r2.cloudflarestorage.com",
+                "region_name": "auto",
+                "default_acl": None,
+                "querystring_auth": False,
+                "custom_domain": R2_PUBLIC_BASE_URL.removeprefix("https://").removeprefix("http://"),
+            }
+        } if USE_R2 else {}),
     },
     "staticfiles": {
         "BACKEND": (

@@ -8,5 +8,5 @@ def project_list(request):
 
 
 def project_detail(request, slug):
-    project = get_object_or_404(Project.objects.prefetch_related("sections"), slug=slug, published=True)
+    project = get_object_or_404(Project, slug=slug, published=True)
     return render(request, "portfolio/project_detail.html", {"project": project})
